@@ -1,0 +1,1369 @@
+import { useState, useEffect, useRef } from "react";
+
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,500&family=Nunito:wght@300;400;500;600;700&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --gold:#B8860B;
+  --gold-l:#D4A017;
+  --gold-bg:#FFF8E7;
+  --gold-border:#E8D5A3;
+  --amber:#E07B39;
+  --amber-bg:#FFF3EB;
+  --green:#1A7F5A;
+  --green-bg:#E8F7F1;
+  --green-border:#A8DCC8;
+  --red:#C0392B;
+  --red-bg:#FDECEA;
+  --blue:#2563EB;
+  --blue-bg:#EFF6FF;
+  --purple:#6D3FC0;
+  --purple-bg:#F3EEFF;
+  --teal:#0E7C72;
+  --teal-bg:#E6F7F5;
+  --bg:#FAFAF8;
+  --bg2:#F4F2ED;
+  --white:#FFFFFF;
+  --card:#FFFFFF;
+  --border:#E8E4DC;
+  --border2:#D8D2C8;
+  --ink:#1C1A17;
+  --text:#3D3830;
+  --muted:#7A7060;
+  --muted2:#9C8E7E;
+  --shadow:0 2px 16px rgba(0,0,0,0.07);
+  --shadow2:0 8px 40px rgba(0,0,0,0.1);
+  --r:12px;
+  --r2:20px;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:'Nunito',sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+.app{min-height:100vh;background:var(--bg);}
+
+/* HERO */
+.hero{background:linear-gradient(160deg,#FFFDF7 0%,#FFF8ED 40%,#FEF3E2 100%);border-bottom:1px solid var(--gold-border);padding:72px 20px 60px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23B8860B' fill-opacity='0.04'%3E%3Cpath d='M40 0L80 40L40 80L0 40z'/%3E%3C/g%3E%3C/svg%3E") center/80px repeat;pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 18px;border-radius:100px;background:var(--gold-bg);border:1px solid var(--gold-border);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:28px;font-weight:600;}
+.hero-pulse{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:hpulse 2s infinite;}
+@keyframes hpulse{0%,100%{box-shadow:0 0 0 0 rgba(184,134,11,0.4);}50%{box-shadow:0 0 0 6px rgba(184,134,11,0);}}
+.hero-title{font-family:'Fraunces',serif;font-size:clamp(44px,7vw,90px);font-weight:300;line-height:1.0;letter-spacing:-2px;color:var(--ink);margin-bottom:20px;}
+.hero-title em{font-style:italic;color:var(--gold-l);}
+.hero-sub{color:var(--muted);font-size:17px;font-weight:400;max-width:540px;margin:0 auto 48px;line-height:1.7;}
+.hero-stats{display:flex;justify-content:center;gap:48px;flex-wrap:wrap;margin-bottom:48px;}
+.hstat-n{font-family:'Fraunces',serif;font-size:36px;font-weight:500;color:var(--gold-l);}
+.hstat-l{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--muted2);}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+/* CONTAINER */
+.container{max-width:1060px;margin:0 auto;padding:0 20px 100px;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:28px;box-shadow:var(--shadow);}
+.card+.card{margin-top:16px;}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);}
+.card-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted2);margin-bottom:18px;display:flex;align-items:center;gap:8px;font-weight:700;}
+.card-heading{font-family:'Fraunces',serif;font-size:22px;color:var(--ink);margin-bottom:6px;}
+.section-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted2);margin-bottom:16px;font-weight:700;}
+
+/* BUTTONS */
+.btn-p{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 32px;background:var(--ink);border:none;border-radius:var(--r);color:#FFF8ED;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px;}
+.btn-p:hover{background:#2C2820;transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,0,0,0.2);}
+.btn-p:disabled{opacity:0.45;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-p.gold{background:linear-gradient(135deg,var(--gold-l),#A0700A);color:#FFF8ED;}
+.btn-p.gold:hover{box-shadow:0 6px 24px rgba(184,134,11,0.35);}
+.btn-p.full{width:100%;}
+.btn-s{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;background:var(--white);border:1.5px solid var(--border2);border-radius:var(--r);color:var(--text);font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.btn-s:hover{border-color:var(--gold);color:var(--gold);}
+
+/* FORM */
+.form-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700;display:block;margin-bottom:7px;}
+.form-input,.form-select{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);padding:12px 16px;color:var(--ink);font-family:'Nunito',sans-serif;font-size:14px;font-weight:500;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.form-input:focus,.form-select:focus{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(212,160,23,0.12);}
+.form-input::placeholder{color:var(--muted2);}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* CHIPS */
+.chip-grid{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{padding:8px 16px;border-radius:100px;border:1.5px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;background:var(--white);color:var(--muted);font-family:'Nunito',sans-serif;transition:all 0.18s;}
+.chip:hover{border-color:var(--gold-l);color:var(--gold);}
+.chip.on{background:var(--gold-bg);border-color:var(--gold-l);color:var(--gold);}
+.chip.on-g{background:var(--green-bg);border-color:var(--green-border);color:var(--green);}
+.chip.on-b{background:var(--blue-bg);border-color:#BFDBFE;color:var(--blue);}
+
+/* TABS */
+.tab-bar{display:flex;gap:4px;background:var(--bg2);border-radius:14px;padding:4px;overflow-x:auto;}
+.tab{flex:0 0 auto;padding:9px 18px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap;letter-spacing:0.3px;}
+.tab.on{background:var(--white);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+
+/* SECTION NAV */
+.snav-bar{display:flex;gap:6px;margin-bottom:28px;overflow-x:auto;padding-bottom:6px;}
+.snav{padding:9px 18px;border-radius:100px;border:1.5px solid var(--border);background:var(--white);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.18s;white-space:nowrap;}
+.snav:hover{border-color:var(--gold-border);color:var(--gold);}
+.snav.on{background:var(--gold-bg);border-color:var(--gold-l);color:var(--gold);}
+
+/* LOADING */
+.load-wrap{text-align:center;padding:100px 20px;background:linear-gradient(160deg,#FFFDF7,#FFF8ED);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.load-ring{width:64px;height:64px;border:3px solid var(--border);border-top-color:var(--gold-l);border-radius:50%;animation:spin 0.9s linear infinite;margin:0 auto 24px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.load-title{font-family:'Fraunces',serif;font-size:28px;font-weight:300;color:var(--ink);margin-bottom:6px;}
+.load-sub{font-size:14px;color:var(--muted);margin-bottom:36px;}
+.load-steps{max-width:320px;width:100%;display:flex;flex-direction:column;gap:8px;}
+.lstep{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted2);padding:10px 16px;border-radius:10px;border:1px solid transparent;transition:all 0.35s;font-weight:500;}
+.lstep.done{color:var(--green);background:var(--green-bg);border-color:var(--green-border);}
+.lstep.active{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-border);}
+
+/* TRIP HERO */
+.trip-hero{background:linear-gradient(135deg,var(--gold-bg) 0%,#FFFBF0 100%);border:1.5px solid var(--gold-border);border-radius:var(--r2);padding:36px;margin-bottom:24px;}
+.trip-hero-grid{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;}
+.trip-title{font-family:'Fraunces',serif;font-size:clamp(24px,4vw,38px);font-weight:300;color:var(--ink);margin-bottom:8px;}
+.trip-summary{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:16px;max-width:540px;}
+.mpills{display:flex;flex-wrap:wrap;gap:7px;}
+.mpill{font-size:11px;font-weight:600;padding:4px 12px;border-radius:100px;background:rgba(28,26,23,0.06);color:var(--muted);}
+.score-box{display:flex;flex-direction:column;align-items:center;background:var(--white);border:1.5px solid var(--gold-border);border-radius:16px;padding:20px 28px;box-shadow:var(--shadow);}
+.score-val{font-family:'Fraunces',serif;font-size:56px;font-weight:500;color:var(--gold-l);line-height:1;}
+.score-lbl{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted2);font-weight:700;margin-top:4px;}
+.score-dims{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;width:100%;}
+.sdim{text-align:center;background:var(--bg);border-radius:8px;padding:8px 6px;}
+.sdim-n{font-family:'Fraunces',serif;font-size:18px;font-weight:500;color:var(--gold-l);}
+.sdim-l{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted2);font-weight:700;}
+
+/* ALERTS */
+.alert{border-radius:12px;padding:13px 16px;font-size:13px;font-weight:600;display:flex;align-items:flex-start;gap:10px;line-height:1.55;margin-top:12px;}
+.alert-ok{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green);}
+.alert-warn{background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--gold);}
+.alert-err{background:var(--red-bg);border:1px solid #F5C6C2;color:var(--red);}
+.alert-info{background:var(--blue-bg);border:1px solid #BFDBFE;color:var(--blue);}
+.saving-row{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--teal);background:var(--teal-bg);border-radius:8px;padding:10px 14px;margin-top:10px;}
+
+/* BUDGET BARS */
+.bbar-wrap{margin-bottom:14px;}
+.bbar-row{display:flex;justify-content:space-between;margin-bottom:7px;}
+.bbar-label{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--text);}
+.bbar-dot{width:9px;height:9px;border-radius:50%;}
+.bbar-amt{font-size:13px;color:var(--muted);}
+.bbar-track{height:7px;background:var(--bg2);border-radius:100px;overflow:hidden;}
+.bbar-fill{height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(.16,1,.3,1);}
+.btotal-row{display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1.5px solid var(--border);}
+
+/* ACTIVITY */
+.day-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:20px;box-shadow:var(--shadow);}
+.day-card-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--bg);}
+.day-name{font-family:'Fraunces',serif;font-size:22px;font-weight:300;color:var(--ink);}
+.day-theme{font-size:12px;font-weight:700;padding:5px 14px;border-radius:100px;background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-border);}
+.act{display:flex;gap:16px;padding:17px 24px;border-bottom:1px solid rgba(0,0,0,0.04);transition:background 0.15s;position:relative;}
+.act:last-child{border-bottom:none;}
+.act:hover{background:#FFFDF5;}
+.act-time{font-size:11px;font-weight:700;color:var(--gold);min-width:68px;padding-top:3px;letter-spacing:0.5px;}
+.act-body{flex:1;}
+.act-name{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+.act-desc{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:8px;}
+.act-tip{font-size:12px;font-weight:600;color:var(--amber);background:var(--amber-bg);border-radius:8px;padding:7px 11px;margin-bottom:8px;display:flex;gap:7px;}
+.act-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.atag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;}
+.atag-g{background:var(--green-bg);color:var(--green);}
+.atag-r{background:var(--red-bg);color:var(--red);}
+.atag-o{background:var(--amber-bg);color:var(--amber);}
+.atag-b{background:var(--blue-bg);color:var(--blue);}
+.atag-def{background:var(--bg2);color:var(--muted);}
+.act-right{text-align:right;min-width:82px;}
+.act-cost{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.act-stars{color:var(--gold-l);font-size:12px;letter-spacing:-1px;}
+.act-book{font-size:11px;font-weight:700;color:var(--blue);text-decoration:none;display:block;margin-top:4px;}
+.act-book:hover{text-decoration:underline;}
+
+/* WEATHER WIDGET */
+.weather-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:14px;}
+.wday{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+.wday-name{font-size:11px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;}
+.wday-icon{font-size:22px;margin:6px 0;}
+.wday-temp{font-size:13px;font-weight:700;color:var(--ink);}
+.wday-desc{font-size:10px;color:var(--muted);}
+
+/* CROWD HEATMAP */
+.hm-wrap{overflow-x:auto;}
+.hm-grid{display:grid;grid-template-columns:72px repeat(7,1fr);gap:5px;min-width:480px;}
+.hm-head{font-size:11px;font-weight:700;text-align:center;color:var(--muted2);padding:4px;}
+.hm-time{font-size:11px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;}
+.hm-cell{height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:default;transition:transform 0.15s;}
+.hm-cell:hover{transform:scale(1.08);}
+.hm-legend{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;}
+.hm-swatch{width:14px;height:14px;border-radius:4px;}
+
+/* GEMS */
+.gems-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+.gem{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:20px;transition:all 0.2s;cursor:default;}
+.gem:hover{border-color:var(--gold-border);transform:translateY(-2px);box-shadow:var(--shadow2);}
+.gem-icon{font-size:28px;margin-bottom:10px;}
+.gem-name{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:5px;}
+.gem-desc{font-size:13px;color:var(--muted);line-height:1.5;}
+.gem-tag{font-size:11px;font-weight:700;color:var(--gold);margin-top:8px;}
+.gem-save{font-size:11px;font-weight:700;color:var(--green);margin-top:4px;}
+
+/* COMPARE */
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.cmp-card{border-radius:var(--r2);padding:26px;border:2px solid var(--border);cursor:pointer;transition:all 0.2s;background:var(--white);}
+.cmp-card:hover{transform:translateY(-2px);box-shadow:var(--shadow2);}
+.cmp-card.sel-b{border-color:var(--green);background:var(--green-bg);}
+.cmp-card.sel-c{border-color:var(--gold-l);background:var(--gold-bg);}
+.cmp-title{font-family:'Fraunces',serif;font-size:20px;color:var(--ink);margin-bottom:4px;}
+.cmp-price{font-size:26px;font-weight:700;margin:10px 0;}
+.cmp-check{font-size:12px;font-weight:600;margin-bottom:3px;}
+
+/* PACKING */
+.pack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.pack-cat{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:16px;}
+.pack-cat-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.pack-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);padding:5px 0;border-bottom:1px solid var(--bg2);cursor:pointer;transition:color 0.15s;}
+.pack-item:last-child{border-bottom:none;}
+.pack-item.checked{color:var(--muted2);text-decoration:line-through;}
+.pack-check{width:16px;height:16px;border-radius:4px;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;}
+.pack-check.done{background:var(--green);border-color:var(--green);color:white;font-size:10px;}
+
+/* CURRENCY CALC */
+.calc-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.calc-input{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;color:var(--ink);outline:none;}
+.calc-input:focus{border-color:var(--gold-l);}
+.calc-label{font-size:13px;font-weight:700;color:var(--muted);min-width:40px;}
+.calc-result{font-size:22px;font-weight:700;color:var(--gold);}
+
+/* RATING */
+.rating-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:18px;transition:all 0.2s;}
+.rating-card:hover{border-color:var(--gold-border);}
+.rating-name{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:8px;}
+.star-row{display:flex;gap:4px;}
+.star{font-size:22px;cursor:pointer;transition:transform 0.1s;}
+.star:hover{transform:scale(1.2);}
+.rating-note{font-size:12px;color:var(--muted);margin-top:6px;}
+
+/* CHAT */
+.chat-wrap{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r2);overflow:hidden;box-shadow:var(--shadow);}
+.chat-head{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg);}
+.chat-online{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(26,127,90,0.4);animation:hpulse 2s infinite;}
+.chat-msgs{padding:20px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;}
+.cmsg{max-width:80%;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:500;line-height:1.55;animation:msgIn 0.3s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.cmsg.user{background:var(--ink);color:#FFF8ED;align-self:flex-end;border-bottom-right-radius:4px;}
+.cmsg.ai{background:var(--bg2);color:var(--ink);align-self:flex-start;border-bottom-left-radius:4px;border:1px solid var(--border);}
+.typing-wrap{display:flex;gap:5px;padding:4px 2px;}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--muted2);animation:td 1.2s infinite;}
+.tdot:nth-child(2){animation-delay:.2s;}
+.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes td{0%,60%,100%{opacity:.3;transform:scale(1);}30%{opacity:1;transform:scale(1.3);}}
+.qp-bar{display:flex;flex-wrap:wrap;gap:7px;padding:0 20px 14px;}
+.qp{font-size:12px;font-weight:600;padding:6px 13px;border-radius:100px;border:1.5px solid var(--border);background:var(--white);color:var(--muted);cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.15s;}
+.qp:hover{border-color:var(--gold-border);color:var(--gold);}
+.chat-input-row{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--border);background:var(--bg);}
+.chat-in{flex:1;background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:10px 16px;color:var(--ink);font-family:'Nunito',sans-serif;font-size:14px;font-weight:500;outline:none;transition:border-color 0.2s;}
+.chat-in:focus{border-color:var(--gold-l);}
+.chat-in::placeholder{color:var(--muted2);}
+
+/* EVENTS */
+.ev-card{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);}
+.ev-card:last-child{border-bottom:none;}
+.ev-date{min-width:52px;height:52px;border-radius:12px;background:var(--gold-bg);border:1px solid var(--gold-border);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ev-day{font-family:'Fraunces',serif;font-size:20px;font-weight:500;color:var(--gold);line-height:1;}
+.ev-mon{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted2);font-weight:700;}
+.ev-name{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:3px;}
+.ev-note{font-size:12px;color:var(--muted);}
+
+/* GALLERY */
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.gal-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:22px;cursor:pointer;transition:all 0.2s;}
+.gal-card:hover{border-color:var(--gold-border);transform:translateY(-2px);box-shadow:var(--shadow2);}
+.gal-dest{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:3px;}
+.gal-meta{font-size:12px;color:var(--muted2);margin-bottom:10px;}
+.gal-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.gal-saves{font-size:11px;font-weight:700;color:var(--muted);margin-top:10px;}
+
+/* EXPORT */
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.exp-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 16px;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;font-family:'Nunito',sans-serif;color:var(--muted);font-size:13px;font-weight:600;transition:all 0.2s;}
+.exp-btn:hover{border-color:var(--gold-border);color:var(--gold);transform:translateY(-2px);}
+.exp-icon{font-size:28px;}
+
+/* TIP ROW */
+.tip-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.tip-row:last-child{border-bottom:none;}
+.tip-icon{font-size:20px;min-width:30px;}
+.tip-text{font-size:13px;color:var(--muted);line-height:1.55;}
+
+/* CARBON */
+.co2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px;}
+.co2-card{background:var(--green-bg);border:1.5px solid var(--green-border);border-radius:var(--r);padding:18px;}
+.co2-lbl{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;}
+.co2-val{font-family:'Fraunces',serif;font-size:26px;font-weight:500;color:var(--green);}
+.co2-unit{font-size:11px;color:var(--muted2);}
+.co2-bar{height:8px;background:var(--bg2);border-radius:100px;overflow:hidden;margin:12px 0 6px;}
+.co2-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--green),var(--amber));}
+
+/* NOTIF */
+.notif{position:fixed;top:20px;right:20px;z-index:9999;padding:13px 22px;border-radius:12px;font-size:14px;font-weight:700;box-shadow:var(--shadow2);animation:msgIn 0.3s ease;}
+.notif-ok{background:var(--green-bg);border:1.5px solid var(--green-border);color:var(--green);}
+.notif-warn{background:var(--gold-bg);border:1.5px solid var(--gold-border);color:var(--gold);}
+
+/* PROGRESS STEPPER */
+.stepper{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:40px;flex-wrap:wrap;}
+.step-item{display:flex;align-items:center;}
+.step-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid var(--border);background:var(--white);color:var(--muted);transition:all 0.3s;}
+.step-circle.done{background:var(--green);border-color:var(--green);color:white;}
+.step-circle.active{background:var(--gold-bg);border-color:var(--gold-l);color:var(--gold);}
+.step-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+.step-line{width:40px;height:2px;background:var(--border);margin:0 4px;}
+.step-line.done{background:var(--green);}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .grid2,.cmp-grid{grid-template-columns:1fr;}
+  .grid3{grid-template-columns:1fr 1fr;}
+  .trip-hero-grid{flex-direction:column;}
+  .act{flex-wrap:wrap;}
+  .act-right{min-width:auto;}
+  .score-dims{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){
+  .grid3{grid-template-columns:1fr;}
+}
+`;
+
+// ── CONSTANTS ────────────────────────────────────────────────────────────────
+const INTERESTS = ["Luxury","Adventure","Food","Shopping","Culture","Romance","Nightlife","Nature","Wellness","History","Photography","Family","Sports","Art","Music"];
+const TRANSPORT_OPTS = ["Metro","Taxi/Uber","Car Rental","Walking","Cycling","Mix"];
+const TRAVELER_TYPES = ["Solo","Couple","Family","Friends","Business","Honeymoon"];
+const PACE_OPTS = ["Relaxed","Balanced","Packed"];
+const DIETARY_OPTS = ["None","Vegetarian","Vegan","Halal","Kosher","Gluten-Free","Seafood-Free"];
+const CURRENCIES = ["AED","USD","EUR","GBP","INR","SAR","PKR","BDT","PHP","SGD","MYR","EGP"];
+
+const FX_RATES = { AED:1, USD:0.272, EUR:0.251, GBP:0.214, INR:22.7, SAR:1.02, PKR:75.8, BDT:29.9, PHP:15.2, SGD:0.366, MYR:1.28, EGP:8.3 };
+
+const LOAD_STEPS = [
+  {icon:"🗺️",t:"Mapping destination intelligence..."},
+  {icon:"📐",t:"Calculating optimal routes..."},
+  {icon:"👥",t:"Analyzing crowd & peak hour data..."},
+  {icon:"☀️",t:"Simulating weather patterns..."},
+  {icon:"💰",t:"Computing real-time costs..."},
+  {icon:"🎭",t:"Detecting events & cultural calendar..."},
+  {icon:"💎",t:"Curating hidden gems..."},
+  {icon:"🔋",t:"Running Trip Efficiency engine..."},
+  {icon:"✨",t:"Finalizing your intelligent plan..."},
+];
+
+const TEMPLATE_GALLERY = [
+  {dest:"Dubai",days:4,travelers:"Couple",budget:"5000 AED",interests:["Romance","Food","Culture"],saves:1847,style:"Romantic Luxury Escape"},
+  {dest:"Dubai",days:3,travelers:"Solo",budget:"3000 AED",interests:["Adventure","Culture","Photography"],saves:993,style:"Solo Explorer"},
+  {dest:"Dubai",days:5,travelers:"Family",budget:"8000 AED",interests:["Family","Shopping","Food"],saves:754,style:"Family Fun Dubai"},
+  {dest:"Dubai + Abu Dhabi",days:6,travelers:"Couple",budget:"7500 AED",interests:["Culture","History","Luxury"],saves:621,style:"UAE Grand Tour"},
+  {dest:"Dubai",days:2,travelers:"Friends",budget:"2500 AED",interests:["Nightlife","Food","Adventure"],saves:547,style:"Weekend Getaway"},
+  {dest:"Dubai",days:7,travelers:"Honeymoon",budget:"14000 AED",interests:["Luxury","Romance","Wellness"],saves:412,style:"Honeymoon Dream"},
+];
+
+const HEATMAP_TIMES = ["6–10 AM","10–2 PM","2–6 PM","6–10 PM"];
+const HEATMAP_DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const HEATMAP_DATA = [
+  [22,28,32,48,82,96,88],
+  [28,34,38,54,78,92,82],
+  [32,42,48,58,72,86,76],
+  [38,48,52,62,68,82,72],
+];
+
+const PACK_CATS = [
+  {icon:"👔",cat:"Clothing",items:["Light breathable clothes","Modest dress for mosques","Swimwear","Comfortable walking shoes","Evening outfit","Sun hat","Sunglasses"]},
+  {icon:"💊",cat:"Health & Safety",items:["Sunscreen SPF 50+","Lip balm","Motion sickness tablets","Personal medications","Hand sanitizer","Face mask","Insect repellent"]},
+  {icon:"📱",cat:"Tech & Documents",items:["Passport & visa copies","Travel insurance docs","Universal adapter","Power bank","Download offline maps","Hotel confirmation printout","Emergency contact list"]},
+  {icon:"💰",cat:"Money & Budget",items:["UAE Dirhams (AED) cash","Credit/debit card","RTA Nol metro card","Budget tracker notes","Currency conversion app","Tip budget (10–15%)"]},
+];
+
+const QUICK_PROMPTS = [
+  "Replace desert safari with cheaper option",
+  "Add romantic dinner on Day 2",
+  "Best time to visit Burj Khalifa?",
+  "Suggest kids activities",
+  "Find a spa day",
+  "How to use Dubai Metro?",
+  "Add Abu Dhabi day trip",
+  "Budget-friendly food spots",
+  "What's open on Fridays?",
+  "Suggest a beach day",
+];
+
+function heatColor(v) {
+  if(v<30) return {bg:"#D1FAE5",color:"#065F46"};
+  if(v<55) return {bg:"#FEF3C7",color:"#92400E"};
+  if(v<75) return {bg:"#FFEDD5",color:"#9A3412"};
+  return {bg:"#FEE2E2",color:"#991B1B"};
+}
+
+// ── MAIN ─────────────────────────────────────────────────────────────────────
+export default function TripEngine() {
+  const [phase, setPhase] = useState("home");
+  const [formStep, setFormStep] = useState(0);
+  const [form, setForm] = useState({
+    destination:"Dubai", days:"4", budget:"5000", currency:"AED",
+    travelers:"Couple", interests:["Romance","Food"], transport:"Mix",
+    pace:"Balanced", dietary:"None", returnVisit:false, prevPlaces:"",
+    arrivalTime:"", departureTime:"", multiCity:false, secondCity:"Abu Dhabi",
+    moodMode:false, mood:"",
+  });
+  const [trip, setTrip] = useState(null);
+  const [loadStep, setLoadStep] = useState(0);
+  const [section, setSection] = useState("itinerary");
+  const [activeDay, setActiveDay] = useState(0);
+  const [chat, setChat] = useState([]);
+  const [chatIn, setChatIn] = useState("");
+  const [chatBusy, setChatBusy] = useState(false);
+  const [saved, setSaved] = useState([]);
+  const [notif, setNotif] = useState(null);
+  const [packChecked, setPackChecked] = useState({});
+  const [ratings, setRatings] = useState({});
+  const [calcAmt, setCalcAmt] = useState("100");
+  const [calcFrom, setCalcFrom] = useState("AED");
+  const [calcTo, setCalcTo] = useState("USD");
+  const [selectedVersion, setSelectedVersion] = useState("comfort");
+  const chatEnd = useRef(null);
+
+  useEffect(()=>{
+    const el = document.createElement("style");
+    el.textContent = CSS;
+    document.head.appendChild(el);
+    return ()=>document.head.removeChild(el);
+  },[]);
+
+  useEffect(()=>{ chatEnd.current?.scrollIntoView({behavior:"smooth"}); },[chat]);
+
+  const toast = (msg, type="ok") => {
+    setNotif({msg,type});
+    setTimeout(()=>setNotif(null),3000);
+  };
+
+  const toggleI = i => setForm(f=>({...f, interests: f.interests.includes(i)?f.interests.filter(x=>x!==i):[...f.interests,i]}));
+
+  async function generate() {
+    setPhase("loading"); setLoadStep(0);
+    for(let i=0;i<LOAD_STEPS.length;i++){
+      await new Promise(r=>setTimeout(r,650));
+      setLoadStep(i+1);
+    }
+    const multicityNote = form.multiCity ? `Include a day trip/transfer to ${form.secondCity}.` : "";
+    const returnNote = form.returnVisit && form.prevPlaces ? `User has been before. Avoid repeating: ${form.prevPlaces}.` : "";
+    const moodNote = form.moodMode && form.mood ? `User mood: ${form.mood}. Adapt itinerary accordingly.` : "";
+    const p = `You are the world's most intelligent travel planner for ${form.destination}. Create a ${form.days}-day trip for ${form.travelers.toLowerCase()} with budget ${form.budget} ${form.currency}.
+Interests: ${form.interests.join(", ")}. Transport: ${form.transport}. Pace: ${form.pace}. Dietary: ${form.dietary}.
+${multicityNote} ${returnNote} ${moodNote}
+Arrival: ${form.arrivalTime||"flexible"}. Departure: ${form.departureTime||"flexible"}.
+
+Return ONLY valid JSON (no backticks, no preamble):
+{
+  "tripStyle":"3-4 word style",
+  "summary":"2 compelling sentences",
+  "efficiencyScore":85,
+  "efficiencyBreakdown":{"routeOpt":88,"budgetCtrl":82,"expDiversity":90,"timeMgmt":85},
+  "budgetBreakdown":[
+    {"label":"Accommodation","amount":1800,"color":"#B8860B","pct":36},
+    {"label":"Food & Dining","amount":1000,"color":"#E07B39","pct":20},
+    {"label":"Attractions","amount":900,"color":"#1A7F5A","pct":18},
+    {"label":"Transport","amount":600,"color":"#2563EB","pct":12},
+    {"label":"Shopping/Buffer","amount":700,"color":"#6D3FC0","pct":14}
+  ],
+  "totalEstimate":5000,
+  "budgetStatus":"ok",
+  "budgetNote":"one line on budget status",
+  "savingsInsight":"one specific saving tip with AED amount",
+  "budgetVersion":{
+    "budget":{"total":3800,"hotelNote":"3-star hotel","summary":"same spots, smarter spending","pros":["saves 1200 AED","metro over taxi"],"cons":["less comfort"]},
+    "comfort":{"total":5000,"hotelNote":"4-star hotel","summary":"premium experiences","pros":["better hotels","priority entry"],"cons":["higher cost"]}
+  },
+  "hotelZone":{"recommended":"Downtown Dubai","reason":"central location cuts transport","transportSaving":"280 AED over 4 days"},
+  "days":[
+    {
+      "title":"Day 1",
+      "theme":"Iconic Skyline",
+      "activities":[
+        {"time":"9:00 AM","name":"Burj Khalifa At the Top","description":"Visit the world's tallest building early morning for clearest views. Book level 124 for best value.","insiderTip":"Book 124th floor online in advance — saves 40 AED vs walk-up. Go at opening to beat crowds.","cost":"149 AED","crowdLevel":"low","valuePer5":4,"tags":["Must-do","Views","Indoor"],"bookingLink":"https://www.burjkhalifa.ae"}
+      ]
+    }
+  ],
+  "hiddenGems":[
+    {"icon":"☕","name":"Qahwa House Al Fahidi","description":"Tiny traditional coffee house in the historic district","tag":"Local Culture","savingVsMain":"Free entry, coffee 15 AED vs 35 AED malls"}
+  ],
+  "events":[
+    {"name":"Dubai Food Festival","date":"Feb 28","month":"Feb","day":"28","type":"festival","note":"Great food deals citywide"}
+  ],
+  "weatherForecast":[
+    {"day":"Day 1","icon":"☀️","high":28,"low":18,"desc":"Sunny","advice":"Perfect for outdoors"},
+    {"day":"Day 2","icon":"⛅","high":26,"low":17,"desc":"Partly cloudy","advice":"Good for sightseeing"},
+    {"day":"Day 3","icon":"☀️","high":29,"low":19,"desc":"Hot","advice":"Indoor afternoon recommended"},
+    {"day":"Day 4","icon":"🌤️","high":27,"low":18,"desc":"Clear","advice":"Great beach day"}
+  ],
+  "crowdTips":"2-3 sentences on best visiting times",
+  "weatherNote":"2 sentences on weather context",
+  "holidayAlert":null,
+  "ramadanNote":null,
+  "carbonEstimate":{"flights":850,"local":45,"total":895,"offset":"9 trees"},
+  "multiCityPlan":null,
+  "localPhrases":[
+    {"phrase":"Shukran","meaning":"Thank you","tip":"Always appreciated"},
+    {"phrase":"Marhaba","meaning":"Welcome/Hello","tip":"Warm greeting"}
+  ],
+  "emergencyInfo":{"police":"999","ambulance":"998","touristPolice":"+971-4-229-2222","hospital":"Rashid Hospital","tip":"Dubai is very safe but carry your passport copy"},
+  "restaurantPicks":[
+    {"name":"Al Fanar Restaurant","cuisine":"Emirati","priceRange":"80-150 AED/person","location":"Festival City","tip":"Try the Harees and Majboos","mustTry":"Luqaimat for dessert"}
+  ]
+}
+
+Make ${form.days} days with 4-6 activities each. Be specific with real Dubai landmarks. Budget must total near ${form.budget} ${form.currency}.`;
+
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:6000,messages:[{role:"user",content:p}]})});
+      const d = await res.json();
+      const txt = d.content?.map(b=>b.text||"").join("")||"";
+      const parsed = JSON.parse(txt.replace(/```json|```/g,"").trim());
+      setTrip(parsed);
+      setChat([{role:"ai",text:`✨ Your ${form.days}-day ${form.destination} trip is ready! Trip Score: ${parsed.efficiencyScore}/100. I'm your AI travel companion — ask me anything!`}]);
+      setActiveDay(0); setSection("itinerary"); setPhase("result");
+    } catch(e) {
+      console.error(e); setPhase("form");
+      alert("Generation failed. Please try again.");
+    }
+  }
+
+  async function sendChat(msg) {
+    if(!msg.trim()||chatBusy) return;
+    setChat(c=>[...c,{role:"user",text:msg.trim()}]);
+    setChatIn(""); setChatBusy(true);
+    setChat(c=>[...c,{role:"ai",text:"...",loading:true}]);
+    const ctx = JSON.stringify((trip?.days||[]).map(d=>({title:d.title,acts:d.activities?.slice(0,3).map(a=>a.name)}))).slice(0,1500);
+    const p = `Expert Dubai travel assistant. Context: ${ctx}. Budget: ${form.budget} ${form.currency}. Travelers: ${form.travelers}.
+User: "${msg.trim()}"
+Respond helpfully in 2-4 sentences. Suggest real Dubai options with prices in ${form.currency} if relevant.`;
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:400,messages:[{role:"user",content:p}]})});
+      const d = await res.json();
+      const reply = d.content?.map(b=>b.text||"").join("")||"Let me think about that...";
+      setChat(c=>c.map((x,i)=>i===c.length-1?{role:"ai",text:reply}:x));
+    } catch {
+      setChat(c=>c.map((x,i)=>i===c.length-1?{role:"ai",text:"Something went wrong. Try again!"}:x));
+    }
+    setChatBusy(false);
+  }
+
+  const saveTrip = () => {
+    setSaved(s=>[...s,{id:Date.now(),dest:form.destination,days:form.days,travelers:form.travelers,budget:form.budget,currency:form.currency,style:trip?.tripStyle,score:trip?.efficiencyScore,data:trip,form}]);
+    toast("Trip saved! 🔖");
+  };
+
+  const calcResult = () => {
+    const amt = parseFloat(calcAmt)||0;
+    const inAED = amt / (FX_RATES[calcFrom]||1);
+    return (inAED * (FX_RATES[calcTo]||1)).toFixed(2);
+  };
+
+  const sections = [
+    {k:"itinerary",l:"📅 Itinerary"},
+    {k:"budget",l:"💰 Budget"},
+    {k:"map",l:"🗺️ Map & Zones"},
+    {k:"compare",l:"⚖️ Compare Plans"},
+    {k:"crowd",l:"👥 Crowd Intel"},
+    {k:"weather",l:"🌤️ Weather"},
+    {k:"gems",l:"💎 Hidden Gems"},
+    {k:"food",l:"🍽️ Restaurants"},
+    {k:"events",l:"🎭 Events"},
+    {k:"packing",l:"🎒 Packing"},
+    {k:"currency",l:"💱 Currency"},
+    {k:"emergency",l:"🆘 Emergency"},
+    {k:"phrases",l:"🗣️ Phrases"},
+    {k:"rating",l:"⭐ Rate Trip"},
+    {k:"carbon",l:"🌱 Eco Score"},
+    {k:"chat",l:"🤖 AI Chat"},
+    {k:"export",l:"📤 Export"},
+  ];
+
+  const totalBudget = trip?.budgetBreakdown?.reduce((s,b)=>s+b.amount,0)||0;
+
+  // ── HOME ──
+  if(phase==="home") return (
+    <div className="app">
+      {notif && <div className={`notif ${notif.type==="ok"?"notif-ok":"notif-warn"}`}>{notif.msg}</div>}
+      <div className="hero">
+        <div className="hero-badge"><div className="hero-pulse"/>Intelligent Trip Engine · Claude AI</div>
+        <h1 className="hero-title">Plan smarter.<br/><em>Travel better.</em></h1>
+        <p className="hero-sub">Not just an itinerary generator. An AI that thinks like a seasoned travel expert — optimizing routes, predicting crowds, managing your budget, and surfacing experiences you'd never find on your own.</p>
+        <div className="hero-stats">
+          <div><div className="hstat-n">17</div><div className="hstat-l">Smart Modules</div></div>
+          <div><div className="hstat-n">98</div><div className="hstat-l">Max Trip Score</div></div>
+          <div><div className="hstat-n">∞</div><div className="hstat-l">Customizable</div></div>
+        </div>
+        <div className="hero-btns">
+          <button className="btn-p gold" style={{fontSize:16,padding:"16px 44px"}} onClick={()=>{setFormStep(0);setPhase("form")}}>Build My Trip →</button>
+          <button className="btn-s" onClick={()=>setPhase("gallery")}>Browse Templates</button>
+        </div>
+      </div>
+      <div className="container" style={{paddingTop:48}}>
+        <p className="section-label" style={{textAlign:"center",marginBottom:24}}>✦ What Makes This Different</p>
+        <div className="grid3" style={{marginBottom:48}}>
+          {[
+            {i:"🧠",t:"Trip Efficiency Score",d:"AI scores your plan on route logic, budget discipline, experience diversity and time management."},
+            {i:"👥",t:"Crowd Heatmap",d:"See exactly when every Dubai attraction peaks — plan around it, not through it."},
+            {i:"⚖️",t:"Budget vs Comfort Plans",d:"Two trip versions generated side-by-side. You pick the one that fits your vibe."},
+            {i:"🌤️",t:"Weather-Adaptive Days",d:"Day-by-day forecast integrated into your itinerary with indoor/outdoor activity swaps."},
+            {i:"💱",t:"Live Currency Calc",d:"Instant conversion between 12 currencies, right inside your trip plan."},
+            {i:"🎒",t:"Smart Packing List",d:"Destination-aware, checkable packing list tailored to your trip type and duration."},
+            {i:"🗣️",t:"Local Phrases",d:"Key Arabic phrases with pronunciation tips to help you connect with locals."},
+            {i:"🆘",t:"Emergency Info",d:"Critical numbers, nearest hospital, tourist police — all organized before you need them."},
+            {i:"⭐",t:"Post-Trip Rating",d:"Rate each activity to build your personal travel memory and share with others."},
+          ].map(f=>(
+            <div key={f.t} className="card-sm" style={{textAlign:"center"}}>
+              <div style={{fontSize:30,marginBottom:10}}>{f.i}</div>
+              <div style={{fontWeight:700,marginBottom:6,fontSize:14,color:"var(--ink)"}}>{f.t}</div>
+              <div style={{fontSize:12,color:"var(--muted)",lineHeight:1.55}}>{f.d}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{textAlign:"center"}}>
+          <button className="btn-p gold" style={{fontSize:16,padding:"16px 48px"}} onClick={()=>{setFormStep(0);setPhase("form")}}>Start Planning Free →</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  // ── GALLERY ──
+  if(phase==="gallery") return (
+    <div className="app">
+      <div className="hero" style={{paddingBottom:32}}>
+        <button className="btn-s" style={{marginBottom:20}} onClick={()=>setPhase("home")}>← Back</button>
+        <h1 className="hero-title" style={{fontSize:"clamp(32px,5vw,60px)"}}>Trip <em>Gallery</em></h1>
+        <p className="hero-sub" style={{marginBottom:0}}>Community-crafted itineraries. Click any to customise.</p>
+      </div>
+      <div className="container" style={{paddingTop:32}}>
+        {saved.length>0 && <>
+          <p className="section-label">✦ Your Saved Trips</p>
+          <div className="gal-grid" style={{marginBottom:32}}>
+            {saved.map(t=>(
+              <div key={t.id} className="gal-card" onClick={()=>{setTrip(t.data);setForm(t.form);setChat([{role:"ai",text:`Loaded your ${t.dest} trip! How can I help?`}]);setSection("itinerary");setPhase("result");}}>
+                <div className="gal-dest">🔖 {t.dest}</div>
+                <div className="gal-meta">{t.days} days · {t.travelers} · {t.budget} {t.currency}</div>
+                <div style={{fontSize:13,color:"var(--gold)",fontWeight:600,marginBottom:8}}>{t.style}</div>
+                <div className="gal-saves">Trip Score: {t.score}/100</div>
+              </div>
+            ))}
+          </div>
+        </>}
+        <p className="section-label">✦ Community Templates</p>
+        <div className="gal-grid">
+          {TEMPLATE_GALLERY.map((t,i)=>(
+            <div key={i} className="gal-card" onClick={()=>{setForm(f=>({...f,destination:t.dest,days:String(t.days),travelers:t.travelers,interests:t.interests}));setFormStep(0);setPhase("form");}}>
+              <div className="gal-dest">✈️ {t.dest}</div>
+              <div className="gal-meta">{t.days} days · {t.travelers} · {t.budget}</div>
+              <div style={{fontSize:13,color:"var(--gold)",fontStyle:"italic",fontWeight:600,marginBottom:10}}>{t.style}</div>
+              <div className="gal-tags">{t.interests.map(x=><span key={x} className="atag atag-def">{x}</span>)}</div>
+              <div className="gal-saves">♥ {t.saves.toLocaleString()} saves</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  // ── FORM ──
+  if(phase==="form") {
+    const STEPS = ["Destination","Travelers","Interests","Preferences"];
+    return (
+      <div className="app">
+        <div className="hero" style={{paddingBottom:32}}>
+          <button className="btn-s" style={{marginBottom:20}} onClick={()=>setPhase("home")}>← Back</button>
+          <h1 className="hero-title" style={{fontSize:"clamp(28px,4vw,52px)"}}>Configure Your <em>Journey</em></h1>
+          <div className="stepper" style={{marginTop:28,marginBottom:0}}>
+            {STEPS.map((s,i)=>(
+              <div key={s} className="step-item">
+                <div style={{display:"flex",flexDirection:"column",alignItems:"center"}}>
+                  <div className={`step-circle ${i<formStep?"done":i===formStep?"active":""}`}>{i<formStep?"✓":i+1}</div>
+                  <div className="step-label" style={{color:i===formStep?"var(--gold)":i<formStep?"var(--green)":"var(--muted2)"}}>{s}</div>
+                </div>
+                {i<STEPS.length-1 && <div className={`step-line ${i<formStep?"done":""}`} style={{marginBottom:20}}/>}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="container" style={{paddingTop:24,maxWidth:680}}>
+          {formStep===0 && (
+            <div className="card">
+              <div className="card-title">✦ Where & When</div>
+              <div className="grid2" style={{marginBottom:16}}>
+                <div className="form-group"><label className="form-label">Destination</label><input className="form-input" value={form.destination} onChange={e=>setForm(f=>({...f,destination:e.target.value}))} placeholder="Dubai"/></div>
+                <div className="form-group"><label className="form-label">Days</label><input className="form-input" type="number" min="1" max="21" value={form.days} onChange={e=>setForm(f=>({...f,days:e.target.value}))}/></div>
+              </div>
+              <div className="grid2" style={{marginBottom:16}}>
+                <div className="form-group"><label className="form-label">Total Budget</label><input className="form-input" type="number" value={form.budget} onChange={e=>setForm(f=>({...f,budget:e.target.value}))}/></div>
+                <div className="form-group"><label className="form-label">Currency</label>
+                  <select className="form-select" value={form.currency} onChange={e=>setForm(f=>({...f,currency:e.target.value}))}>
+                    {CURRENCIES.map(c=><option key={c}>{c}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="grid2" style={{marginBottom:16}}>
+                <div className="form-group"><label className="form-label">Arrival Time (optional)</label><input className="form-input" value={form.arrivalTime} onChange={e=>setForm(f=>({...f,arrivalTime:e.target.value}))} placeholder="e.g. 2 PM Day 1"/></div>
+                <div className="form-group"><label className="form-label">Departure Time (optional)</label><input className="form-input" value={form.departureTime} onChange={e=>setForm(f=>({...f,departureTime:e.target.value}))} placeholder="e.g. 10 AM last day"/></div>
+              </div>
+              <div className="form-group" style={{marginBottom:16}}>
+                <label className="form-label">Multi-City?</label>
+                <div className="chip-grid">
+                  <button className={`chip ${!form.multiCity?"on":""}`} onClick={()=>setForm(f=>({...f,multiCity:false}))}>Single City</button>
+                  <button className={`chip ${form.multiCity?"on":""}`} onClick={()=>setForm(f=>({...f,multiCity:true}))}>Add Second City</button>
+                </div>
+                {form.multiCity && <input className="form-input" style={{marginTop:10}} value={form.secondCity} onChange={e=>setForm(f=>({...f,secondCity:e.target.value}))} placeholder="e.g. Abu Dhabi, Muscat"/>}
+              </div>
+              <div className="form-group">
+                <label className="form-label">Return Visit?</label>
+                <div className="chip-grid">
+                  <button className={`chip ${!form.returnVisit?"on":""}`} onClick={()=>setForm(f=>({...f,returnVisit:false}))}>First time</button>
+                  <button className={`chip ${form.returnVisit?"on":""}`} onClick={()=>setForm(f=>({...f,returnVisit:true}))}>Been before</button>
+                </div>
+                {form.returnVisit && <input className="form-input" style={{marginTop:10}} value={form.prevPlaces} onChange={e=>setForm(f=>({...f,prevPlaces:e.target.value}))} placeholder="Places to skip this time..."/>}
+              </div>
+              <button className="btn-p gold full" style={{marginTop:24}} onClick={()=>setFormStep(1)}>Continue →</button>
+            </div>
+          )}
+          {formStep===1 && (
+            <div className="card">
+              <div className="card-title">✦ Who's Traveling</div>
+              <div className="form-group" style={{marginBottom:20}}>
+                <label className="form-label">Traveler Type</label>
+                <div className="chip-grid">{TRAVELER_TYPES.map(t=><button key={t} className={`chip ${form.travelers===t?"on":""}`} onClick={()=>setForm(f=>({...f,travelers:t}))}>{t}</button>)}</div>
+              </div>
+              <div className="form-group" style={{marginBottom:20}}>
+                <label className="form-label">Travel Pace</label>
+                <div className="chip-grid">{PACE_OPTS.map(p=><button key={p} className={`chip ${form.pace===p?"on":""}`} onClick={()=>setForm(f=>({...f,pace:p}))}>{p}</button>)}</div>
+              </div>
+              <div className="form-group" style={{marginBottom:20}}>
+                <label className="form-label">Dietary Preference</label>
+                <div className="chip-grid">{DIETARY_OPTS.map(d=><button key={d} className={`chip ${form.dietary===d?"on":""}`} onClick={()=>setForm(f=>({...f,dietary:d}))}>{d}</button>)}</div>
+              </div>
+              <div className="form-group" style={{marginBottom:20}}>
+                <label className="form-label">Transport Preference</label>
+                <div className="chip-grid">{TRANSPORT_OPTS.map(t=><button key={t} className={`chip ${form.transport===t?"on":""}`} onClick={()=>setForm(f=>({...f,transport:t}))}>{t}</button>)}</div>
+              </div>
+              <div style={{display:"flex",gap:10}}>
+                <button className="btn-s" style={{flex:1}} onClick={()=>setFormStep(0)}>← Back</button>
+                <button className="btn-p gold" style={{flex:2}} onClick={()=>setFormStep(2)}>Continue →</button>
+              </div>
+            </div>
+          )}
+          {formStep===2 && (
+            <div className="card">
+              <div className="card-title">✦ Your Interests</div>
+              <div className="chip-grid" style={{marginBottom:24}}>
+                {INTERESTS.map(i=><button key={i} className={`chip ${form.interests.includes(i)?"on":""}`} onClick={()=>toggleI(i)}>{i}</button>)}
+              </div>
+              <div style={{display:"flex",gap:10}}>
+                <button className="btn-s" style={{flex:1}} onClick={()=>setFormStep(1)}>← Back</button>
+                <button className="btn-p gold" style={{flex:2}} onClick={()=>setFormStep(3)}>Continue →</button>
+              </div>
+            </div>
+          )}
+          {formStep===3 && (
+            <div className="card">
+              <div className="card-title">✦ Final Preferences</div>
+              <div className="form-group" style={{marginBottom:20}}>
+                <label className="form-label">Mood-Based Planning</label>
+                <div className="chip-grid" style={{marginBottom:10}}>
+                  <button className={`chip ${!form.moodMode?"on":""}`} onClick={()=>setForm(f=>({...f,moodMode:false}))}>Standard Plan</button>
+                  <button className={`chip ${form.moodMode?"on":""}`} onClick={()=>setForm(f=>({...f,moodMode:true}))}>Mood Mode</button>
+                </div>
+                {form.moodMode && <input className="form-input" value={form.mood} onChange={e=>setForm(f=>({...f,mood:e.target.value}))} placeholder="e.g. I want to feel relaxed and inspired, avoid crowds..."/>}
+              </div>
+              <div className="alert alert-info">ℹ️ AI will now generate your full itinerary, budget, crowd analysis, events, hidden gems, packing list, emergency info, local phrases, and more.</div>
+              <div style={{display:"flex",gap:10,marginTop:20}}>
+                <button className="btn-s" style={{flex:1}} onClick={()=>setFormStep(2)}>← Back</button>
+                <button className="btn-p gold" style={{flex:2}} onClick={generate}>✦ Generate My Trip →</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ── LOADING ──
+  if(phase==="loading") return (
+    <div className="app">
+      <div className="load-wrap">
+        <div className="load-ring"/>
+        <div className="load-title">Building Your Perfect Trip</div>
+        <div className="load-sub">AI analyzing {form.destination} · {form.days} days · {form.budget} {form.currency}</div>
+        <div className="load-steps">
+          {LOAD_STEPS.map((s,i)=>(
+            <div key={i} className={`lstep ${i<loadStep?"done":i===loadStep?"active":""}`}>
+              <span>{i<loadStep?"✓":s.icon}</span><span>{s.t}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  // ── RESULT ──
+  if(phase==="result" && trip) return (
+    <div className="app">
+      {notif && <div className={`notif ${notif.type==="ok"?"notif-ok":"notif-warn"}`}>{notif.msg}</div>}
+      <div style={{background:"var(--bg2)",borderBottom:"1px solid var(--border)",padding:"12px 20px",display:"flex",gap:8,flexWrap:"wrap",alignItems:"center",maxWidth:1060,margin:"0 auto"}}>
+        <button className="btn-s" onClick={()=>{setFormStep(0);setPhase("form")}}>← Edit</button>
+        <button className="btn-s" onClick={()=>setPhase("home")}>🏠 Home</button>
+        <button className="btn-s" onClick={saveTrip}>🔖 Save</button>
+        <button className="btn-s" onClick={()=>setPhase("gallery")}>📚 Gallery</button>
+        <div style={{flex:1}}/>
+        <div style={{fontSize:12,color:"var(--muted)",fontWeight:600}}>Trip Score: <span style={{color:"var(--gold)",fontFamily:"'Fraunces',serif",fontSize:18}}>{trip.efficiencyScore}</span>/100</div>
+      </div>
+      <div className="container" style={{paddingTop:28}}>
+
+        {/* TRIP HERO */}
+        <div className="trip-hero">
+          <div className="trip-hero-grid">
+            <div>
+              <div className="trip-title">{form.days} Days in {form.destination}</div>
+              <div className="trip-summary">{trip.summary}</div>
+              <div className="mpills">
+                <span className="mpill">👥 {form.travelers}</span>
+                <span className="mpill">🚇 {form.transport}</span>
+                <span className="mpill">💰 {form.budget} {form.currency}</span>
+                <span className="mpill">⚡ {form.pace}</span>
+                <span className="mpill">✨ {trip.tripStyle}</span>
+                {form.multiCity && <span className="mpill" style={{background:"var(--blue-bg)",color:"var(--blue)"}}>🗺️ Multi-City</span>}
+                {form.dietary!=="None" && <span className="mpill" style={{background:"var(--green-bg)",color:"var(--green)"}}>{form.dietary}</span>}
+              </div>
+              {trip.holidayAlert && <div className="alert alert-warn" style={{marginTop:14}}>⚠️ {trip.holidayAlert}</div>}
+              {trip.ramadanNote && <div className="alert alert-warn" style={{marginTop:8}}>🌙 {trip.ramadanNote}</div>}
+            </div>
+            <div>
+              <div className="score-box">
+                <div className="score-val">{trip.efficiencyScore}</div>
+                <div className="score-lbl">Trip Efficiency Score</div>
+                {trip.efficiencyBreakdown && (
+                  <div className="score-dims">
+                    {Object.entries(trip.efficiencyBreakdown).map(([k,v])=>(
+                      <div key={k} className="sdim">
+                        <div className="sdim-n">{v}</div>
+                        <div className="sdim-l">{k.replace(/([A-Z])/g," $1").trim()}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* SECTION NAV */}
+        <div className="snav-bar">
+          {sections.map(s=><button key={s.k} className={`snav ${section===s.k?"on":""}`} onClick={()=>setSection(s.k)}>{s.l}</button>)}
+        </div>
+
+        {/* ── ITINERARY ── */}
+        {section==="itinerary" && <>
+          <div className="tab-bar" style={{marginBottom:16}}>
+            {trip.days?.map((d,i)=><button key={i} className={`tab ${activeDay===i?"on":""}`} onClick={()=>setActiveDay(i)}>{d.title}</button>)}
+          </div>
+          {trip.days?.[activeDay] && (
+            <div className="day-card">
+              <div className="day-card-head">
+                <div className="day-name">{trip.days[activeDay].title}</div>
+                <div className="day-theme">{trip.days[activeDay].theme}</div>
+              </div>
+              {trip.days[activeDay].activities?.map((a,i)=>(
+                <div key={i} className="act">
+                  <div className="act-time">{a.time}</div>
+                  <div className="act-body">
+                    <div className="act-name">{a.name}</div>
+                    <div className="act-desc">{a.description}</div>
+                    {a.insiderTip && <div className="act-tip">💡 {a.insiderTip}</div>}
+                    <div className="act-tags">
+                      <span className={`atag ${a.crowdLevel==="low"?"atag-g":a.crowdLevel==="high"?"atag-r":"atag-o"}`}>
+                        {a.crowdLevel==="low"?"🟢 Low crowds":a.crowdLevel==="high"?"🔴 Peak":"🟡 Moderate"}
+                      </span>
+                      {a.tags?.map(t=><span key={t} className="atag atag-def">{t}</span>)}
+                    </div>
+                  </div>
+                  <div className="act-right">
+                    <div className="act-cost">{a.cost}</div>
+                    {a.valuePer5 && <div className="act-stars">{"★".repeat(a.valuePer5)}{"☆".repeat(5-a.valuePer5)}</div>}
+                    {a.bookingLink && <a href={a.bookingLink} target="_blank" rel="noopener" className="act-book">Book →</a>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {trip.multiCityPlan && (
+            <div className="alert alert-info">🚌 <strong>Multi-City Transfer — Day {trip.multiCityPlan.transferDay}:</strong> {trip.multiCityPlan.transport} · {trip.multiCityPlan.duration} · {trip.multiCityPlan.tip}</div>
+          )}
+        </>}
+
+        {/* ── BUDGET ── */}
+        {section==="budget" && <>
+          <div className="card" style={{marginBottom:16}}>
+            <div className="card-title">💳 Smart Budget Breakdown</div>
+            {trip.budgetBreakdown?.map(b=>(
+              <div key={b.label} className="bbar-wrap">
+                <div className="bbar-row">
+                  <div className="bbar-label"><div className="bbar-dot" style={{background:b.color}}/>{b.label}</div>
+                  <div className="bbar-amt">{b.amount} {form.currency} <span style={{fontSize:11}}>({b.pct}%)</span></div>
+                </div>
+                <div className="bbar-track"><div className="bbar-fill" style={{width:`${b.pct}%`,background:b.color}}/></div>
+              </div>
+            ))}
+            <div className="btotal-row">
+              <span style={{fontWeight:700,fontSize:15}}>Total Estimated</span>
+              <span style={{fontWeight:800,fontSize:20,color:"var(--gold)"}}>{totalBudget} {form.currency}</span>
+            </div>
+            {trip.budgetStatus==="over" && <div className="alert alert-err">⚠️ {trip.budgetNote}</div>}
+            {trip.budgetStatus==="ok" && <div className="alert alert-ok">✓ {trip.budgetNote}</div>}
+            {trip.budgetStatus==="tight" && <div className="alert alert-warn">⚡ {trip.budgetNote}</div>}
+            {trip.savingsInsight && <div className="saving-row">💡 {trip.savingsInsight}</div>}
+          </div>
+          {trip.hotelZone && (
+            <div className="card">
+              <div className="card-title">🏨 Smart Hotel Zone Recommendation</div>
+              <div style={{fontFamily:"'Fraunces',serif",fontSize:22,color:"var(--ink)",marginBottom:6}}>{trip.hotelZone.recommended}</div>
+              <div style={{fontSize:14,color:"var(--muted)",marginBottom:12}}>{trip.hotelZone.reason}</div>
+              <div className="saving-row">💰 Transport savings: {trip.hotelZone.transportSaving}</div>
+            </div>
+          )}
+        </>}
+
+        {/* ── MAP ── */}
+        {section==="map" && <>
+          <div className="card" style={{marginBottom:16}}>
+            <div className="card-title">🗺️ Route Visualization</div>
+            <div style={{background:"var(--bg2)",border:"1.5px solid var(--border)",borderRadius:12,height:280,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",marginBottom:16,position:"relative",overflow:"hidden",fontSize:14,color:"var(--muted)"}}>
+              <div style={{position:"absolute",inset:0,backgroundImage:"radial-gradient(circle,rgba(184,134,11,0.08) 1px,transparent 1px)",backgroundSize:"28px 28px"}}/>
+              {[{t:"20%",l:"28%",d:"0s"},{t:"38%",l:"52%",d:"0.6s"},{t:"58%",l:"32%",d:"1.2s"},{t:"28%",l:"68%",d:"0.4s"},{t:"68%",l:"62%",d:"1s"}].map((p,i)=>(
+                <div key={i} style={{position:"absolute",top:p.t,left:p.l,fontSize:22,animation:`hpulse 2s ${p.d} infinite`}}>📍</div>
+              ))}
+              <div style={{position:"relative",zIndex:2,textAlign:"center"}}>
+                <div style={{fontSize:36,marginBottom:8}}>🗺️</div>
+                <div style={{fontWeight:700,color:"var(--ink)"}}>Day-by-Day Route Map</div>
+                <div style={{fontSize:12,marginTop:4}}>Optimized to minimize travel time between stops</div>
+              </div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(130px,1fr))",gap:10}}>
+              {trip.days?.map((d,i)=>(
+                <div key={i} style={{background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:10,padding:"12px 14px",cursor:"pointer",transition:"all 0.2s"}} onClick={()=>{setActiveDay(i);setSection("itinerary");}}>
+                  <div style={{fontSize:11,color:"var(--gold)",fontWeight:700,marginBottom:3}}>{d.title}</div>
+                  <div style={{fontSize:13,fontWeight:700,color:"var(--ink)"}}>{d.theme}</div>
+                  <div style={{fontSize:11,color:"var(--muted)",marginTop:3}}>{d.activities?.length} stops</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          {trip.hotelZone && (
+            <div className="card">
+              <div className="card-title">🏨 Zone Intelligence</div>
+              <div className="tip-row"><div className="tip-icon">📍</div><div className="tip-text"><strong style={{color:"var(--ink)"}}>Stay in {trip.hotelZone.recommended}</strong> — {trip.hotelZone.reason}</div></div>
+              <div className="saving-row" style={{marginTop:10}}>💰 Estimated savings: {trip.hotelZone.transportSaving}</div>
+            </div>
+          )}
+        </>}
+
+        {/* ── COMPARE ── */}
+        {section==="compare" && trip.budgetVersion && <>
+          <p style={{color:"var(--muted)",fontSize:14,marginBottom:20,fontWeight:500}}>Same destinations, two experience levels. Pick the version that fits your budget and comfort preference.</p>
+          <div className="cmp-grid">
+            {["budget","comfort"].map(v=>(
+              <div key={v} className={`cmp-card ${selectedVersion===v?(v==="budget"?"sel-b":"sel-c"):""}`} onClick={()=>setSelectedVersion(v)}>
+                <div style={{fontSize:28,marginBottom:8}}>{v==="budget"?"💚":"✨"}</div>
+                <div className="cmp-title">{v==="budget"?"Budget Smart":"Comfort Plus"}</div>
+                <div style={{fontSize:13,color:"var(--muted)",marginBottom:4,fontWeight:500}}>{trip.budgetVersion[v]?.hotelNote}</div>
+                <div className="cmp-price" style={{color:v==="budget"?"var(--green)":"var(--gold)"}}>{trip.budgetVersion[v]?.total} {form.currency}</div>
+                <div style={{fontSize:13,color:"var(--muted)",marginBottom:14,fontWeight:500}}>{trip.budgetVersion[v]?.summary}</div>
+                <div style={{marginBottom:8}}>{trip.budgetVersion[v]?.pros?.map(p=><div key={p} className="cmp-check" style={{color:v==="budget"?"var(--green)":"var(--gold)"}}>✓ {p}</div>)}</div>
+                <div>{trip.budgetVersion[v]?.cons?.map(c=><div key={c} className="cmp-check" style={{color:"var(--muted)"}}>○ {c}</div>)}</div>
+                {selectedVersion===v && <div style={{marginTop:14,fontSize:13,fontWeight:700,color:v==="budget"?"var(--green)":"var(--gold)"}}>✓ Selected</div>}
+              </div>
+            ))}
+          </div>
+          <div className="alert alert-ok">✓ Selected: <strong>{selectedVersion==="budget"?"Budget Smart":"Comfort Plus"}</strong> — {trip.budgetVersion[selectedVersion]?.total} {form.currency}</div>
+        </>}
+
+        {/* ── CROWD ── */}
+        {section==="crowd" && <>
+          <div className="card" style={{marginBottom:16}}>
+            <div className="card-title">👥 Weekly Crowd Heatmap</div>
+            <p style={{fontSize:13,color:"var(--muted)",marginBottom:18,fontWeight:500}}>Plan your must-visit attractions during green windows. Red zones = peak times to avoid or arrive early.</p>
+            <div className="hm-wrap">
+              <div className="hm-grid">
+                <div/>
+                {HEATMAP_DAYS.map(d=><div key={d} className="hm-head">{d}</div>)}
+                {HEATMAP_TIMES.map((time,ti)=><>
+                  <div key={`t${ti}`} className="hm-time">{time}</div>
+                  {HEATMAP_DATA[ti].map((v,di)=>{
+                    const {bg,color}=heatColor(v);
+                    return <div key={di} className="hm-cell" style={{background:bg,color}}>{v}%</div>;
+                  })}
+                </>)}
+              </div>
+            </div>
+            <div className="hm-legend">
+              {[["🟢 Low (<30%)",heatColor(20).bg,heatColor(20).color],["🟡 Moderate",heatColor(45).bg,heatColor(45).color],["🟠 High",heatColor(65).bg,heatColor(65).color],["🔴 Peak (>75%)",heatColor(90).bg,heatColor(90).color]].map(([l,bg,color])=>(
+                <div key={l} style={{display:"flex",alignItems:"center",gap:5,fontSize:12,fontWeight:600,color}}>
+                  <div className="hm-swatch" style={{background:bg,border:`1px solid ${color}30`}}/>{l}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="card">
+            <div className="card-title">⏰ Crowd Avoidance Tips</div>
+            <p style={{fontSize:14,color:"var(--muted)",lineHeight:1.7,fontWeight:500}}>{trip.crowdTips}</p>
+          </div>
+        </>}
+
+        {/* ── WEATHER ── */}
+        {section==="weather" && <>
+          <div className="card" style={{marginBottom:16}}>
+            <div className="card-title">🌤️ Day-by-Day Forecast</div>
+            {trip.weatherNote && <p style={{fontSize:14,color:"var(--muted)",lineHeight:1.65,marginBottom:20,fontWeight:500}}>{trip.weatherNote}</p>}
+            {trip.weatherForecast && (
+              <div className="weather-row">
+                {trip.weatherForecast.map((w,i)=>(
+                  <div key={i} className="wday">
+                    <div className="wday-name">{w.day}</div>
+                    <div className="wday-icon">{w.icon}</div>
+                    <div className="wday-temp">{w.high}° / {w.low}°</div>
+                    <div className="wday-desc" style={{color:"var(--muted)",fontSize:11,fontWeight:600}}>{w.desc}</div>
+                    <div className="wday-desc" style={{marginTop:4}}>{w.advice}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="card">
+            <div className="card-title">☀️ What to Wear</div>
+            {[
+              {i:"👕",t:"Lightweight, breathable fabrics — cotton or linen are ideal in Dubai heat."},
+              {i:"🧣",t:"Carry a shawl/scarf for visiting mosques and cultural sites where shoulders must be covered."},
+              {i:"👟",t:"Comfortable walking shoes — some old town streets are uneven cobblestone."},
+              {i:"🕶️",t:"Sunglasses and a hat are essential — UV index regularly exceeds 9 in Dubai."},
+            ].map((t,i)=>(
+              <div key={i} className="tip-row"><div className="tip-icon">{t.i}</div><div className="tip-text" style={{fontWeight:500}}>{t.t}</div></div>
+            ))}
+          </div>
+        </>}
+
+        {/* ── GEMS ── */}
+        {section==="gems" && <>
+          <p style={{color:"var(--muted)",fontSize:14,marginBottom:20,fontWeight:500}}>Off-the-beaten-path picks locals love. Often cheaper, less crowded, and more memorable than the tourist circuit.</p>
+          <div className="gems-grid">
+            {trip.hiddenGems?.map((g,i)=>(
+              <div key={i} className="gem">
+                <div className="gem-icon">{g.icon}</div>
+                <div className="gem-name">{g.name}</div>
+                <div className="gem-desc">{g.description}</div>
+                <div className="gem-tag">✦ {g.tag}</div>
+                {g.savingVsMain && <div className="gem-save">💰 {g.savingVsMain}</div>}
+              </div>
+            ))}
+          </div>
+        </>}
+
+        {/* ── FOOD ── */}
+        {section==="food" && <>
+          <div className="card">
+            <div className="card-title">🍽️ Curated Restaurant Picks</div>
+            {trip.restaurantPicks?.length>0 ? trip.restaurantPicks.map((r,i)=>(
+              <div key={i} style={{padding:"16px 0",borderBottom:"1px solid var(--border)"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:8}}>
+                  <div>
+                    <div style={{fontSize:15,fontWeight:700,color:"var(--ink)",marginBottom:3}}>{r.name}</div>
+                    <div style={{fontSize:12,color:"var(--muted)",fontWeight:600,marginBottom:5}}>{r.cuisine} · {r.location}</div>
+                    <div style={{fontSize:13,color:"var(--muted)"}}>{r.tip}</div>
+                    {r.mustTry && <div style={{fontSize:12,color:"var(--amber)",fontWeight:700,marginTop:5}}>🌟 Must try: {r.mustTry}</div>}
+                  </div>
+                  <span className="atag atag-def" style={{fontWeight:700}}>{r.priceRange}</span>
+                </div>
+              </div>
+            )) : <div style={{color:"var(--muted)",fontSize:14,padding:"16px 0"}}>Restaurant picks will appear here after generating your trip.</div>}
+          </div>
+          <div className="card" style={{marginTop:16}}>
+            <div className="card-title">🥘 Dubai Food Culture Tips</div>
+            {[
+              {i:"🤲",t:"Dining etiquette: eat with your right hand, especially traditional Emirati food."},
+              {i:"🕐",t:"Restaurants in Dubai stay open late — dinner after 9 PM is completely normal."},
+              {i:"🚫",t:"Alcohol is only served in licensed restaurants, bars and hotels. Not available everywhere."},
+              {i:"💧",t:"Tap water is safe but bottled water is preferred. Free water is available in malls."},
+              {i:"🍽️",t:"Service charge (5-10%) and VAT (5%) are added to most restaurant bills."},
+            ].map((t,i)=>(
+              <div key={i} className="tip-row"><div className="tip-icon">{t.i}</div><div className="tip-text" style={{fontWeight:500}}>{t.t}</div></div>
+            ))}
+          </div>
+        </>}
+
+        {/* ── EVENTS ── */}
+        {section==="events" && (
+          <div className="card">
+            <div className="card-title">🎭 Events During Your Trip</div>
+            {trip.events?.length>0 ? trip.events.map((ev,i)=>(
+              <div key={i} className="ev-card">
+                <div className="ev-date"><div className="ev-day">{ev.day}</div><div className="ev-mon">{ev.month}</div></div>
+                <div style={{flex:1}}>
+                  <div className="ev-name">{ev.name}</div>
+                  <div className="ev-note">{ev.note}</div>
+                </div>
+                <span className="atag atag-def" style={{fontWeight:700,alignSelf:"flex-start"}}>{ev.type}</span>
+              </div>
+            )) : <div style={{color:"var(--muted)",fontSize:14,padding:"16px 0"}}>No major events detected during your travel dates. Enjoy a less crowded Dubai!</div>}
+          </div>
+        )}
+
+        {/* ── PACKING ── */}
+        {section==="packing" && <>
+          <p style={{color:"var(--muted)",fontSize:14,marginBottom:20,fontWeight:500}}>Click items to check them off as you pack. Your progress is saved in this session.</p>
+          <div className="pack-grid">
+            {PACK_CATS.map(cat=>(
+              <div key={cat.cat} className="pack-cat">
+                <div className="pack-cat-title">{cat.icon} {cat.cat}</div>
+                {cat.items.map(item=>{
+                  const key = `${cat.cat}:${item}`;
+                  const done = !!packChecked[key];
+                  return (
+                    <div key={item} className={`pack-item ${done?"checked":""}`} onClick={()=>setPackChecked(p=>({...p,[key]:!p[key]}))}>
+                      <div className={`pack-check ${done?"done":""}`}>{done?"✓":""}</div>
+                      {item}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <div className="alert alert-info" style={{marginTop:8}}>
+            ℹ️ Packed {Object.values(packChecked).filter(Boolean).length} / {PACK_CATS.reduce((s,c)=>s+c.items.length,0)} items
+          </div>
+        </>}
+
+        {/* ── CURRENCY ── */}
+        {section==="currency" && (
+          <div className="card">
+            <div className="card-title">💱 Live Currency Converter</div>
+            <div style={{marginBottom:20}}>
+              <div className="calc-row">
+                <input className="calc-input" type="number" value={calcAmt} onChange={e=>setCalcAmt(e.target.value)}/>
+                <select className="form-select" style={{width:100}} value={calcFrom} onChange={e=>setCalcFrom(e.target.value)}>
+                  {CURRENCIES.map(c=><option key={c}>{c}</option>)}
+                </select>
+                <span style={{fontSize:20,color:"var(--muted2)",fontWeight:700}}>→</span>
+                <select className="form-select" style={{width:100}} value={calcTo} onChange={e=>setCalcTo(e.target.value)}>
+                  {CURRENCIES.map(c=><option key={c}>{c}</option>)}
+                </select>
+              </div>
+              <div style={{display:"flex",align:"center",gap:12,alignItems:"center",marginTop:12}}>
+                <div className="calc-result">{calcResult()} {calcTo}</div>
+                <div style={{fontSize:13,color:"var(--muted)",fontWeight:500}}>≈ {calcAmt} {calcFrom}</div>
+              </div>
+            </div>
+            <div className="card-title" style={{marginTop:8}}>Quick Reference (1 AED =)</div>
+            <div className="grid3">
+              {CURRENCIES.filter(c=>c!=="AED").map(c=>(
+                <div key={c} style={{background:"var(--bg2)",borderRadius:10,padding:"10px 12px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                  <span style={{fontSize:12,fontWeight:700,color:"var(--muted)"}}>{c}</span>
+                  <span style={{fontWeight:800,color:"var(--ink)",fontSize:14}}>{FX_RATES[c]?.toFixed(3)}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{fontSize:12,color:"var(--muted2)",marginTop:12,fontWeight:500}}>* Indicative rates only. Verify with your bank before transactions.</div>
+          </div>
+        )}
+
+        {/* ── EMERGENCY ── */}
+        {section==="emergency" && <>
+          <div className="card" style={{marginBottom:16}}>
+            <div className="card-title">🆘 Emergency Contacts — {form.destination}</div>
+            {trip.emergencyInfo ? (
+              <div className="grid2">
+                {[
+                  {icon:"🚔",l:"Police",v:trip.emergencyInfo.police},
+                  {icon:"🚑",l:"Ambulance",v:trip.emergencyInfo.ambulance},
+                  {icon:"👮",l:"Tourist Police",v:trip.emergencyInfo.touristPolice},
+                  {icon:"🏥",l:"Nearest Hospital",v:trip.emergencyInfo.hospital},
+                ].map(e=>(
+                  <div key={e.l} style={{background:"var(--red-bg)",border:"1px solid #F5C6C2",borderRadius:10,padding:"14px 16px",display:"flex",gap:12,alignItems:"center"}}>
+                    <span style={{fontSize:24}}>{e.icon}</span>
+                    <div>
+                      <div style={{fontSize:11,fontWeight:700,color:"var(--red)",textTransform:"uppercase",letterSpacing:"1px"}}>{e.l}</div>
+                      <div style={{fontSize:16,fontWeight:800,color:"var(--ink)"}}>{e.v}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div style={{color:"var(--muted)",fontSize:14}}>Generate a trip to see emergency contacts.</div>
+            )}
+            {trip.emergencyInfo?.tip && <div className="alert alert-info" style={{marginTop:14}}>ℹ️ {trip.emergencyInfo.tip}</div>}
+          </div>
+          <div className="card">
+            <div className="card-title">⚠️ General Safety Tips</div>
+            {[
+              {i:"📋",t:"Always carry a copy of your passport. Original stays locked in hotel safe."},
+              {i:"🏥",t:"Travel insurance is strongly recommended — medical bills in Dubai can be very high."},
+              {i:"📵",t:"Photography of government buildings, airports, military and people without consent is illegal."},
+              {i:"🍺",t:"Public intoxication is illegal in UAE. Alcohol only in licensed venues."},
+              {i:"📞",t:"Save your hotel address and number in Arabic — useful for showing taxi drivers."},
+            ].map((t,i)=>(
+              <div key={i} className="tip-row"><div className="tip-icon">{t.i}</div><div className="tip-text" style={{fontWeight:500}}>{t.t}</div></div>
+            ))}
+          </div>
+        </>}
+
+        {/* ── PHRASES ── */}
+        {section==="phrases" && (
+          <div className="card">
+            <div className="card-title">🗣️ Essential Arabic Phrases</div>
+            <p style={{fontSize:13,color:"var(--muted)",marginBottom:20,fontWeight:500}}>Using a few Arabic phrases genuinely delights locals and improves your experience greatly.</p>
+            {(trip.localPhrases || [
+              {phrase:"As-salamu alaykum",meaning:"Peace be upon you (Hello)",tip:"The standard Islamic greeting — always warmly received"},
+              {phrase:"Shukran",meaning:"Thank you",tip:"Works everywhere, always appreciated"},
+              {phrase:"Afwan",meaning:"You're welcome / Excuse me",tip:"Dual use makes it very handy"},
+              {phrase:"Marhaba",meaning:"Welcome / Hi",tip:"Casual friendly greeting"},
+              {phrase:"Min fadlak",meaning:"Please",tip:"Min fadlak for male, Min fadlik for female"},
+              {phrase:"La shukran",meaning:"No thank you",tip:"Politely decline vendors in souks"},
+              {phrase:"Bikam?",meaning:"How much?",tip:"Essential for souk shopping"},
+              {phrase:"Wain al-hammam?",meaning:"Where is the bathroom?",tip:"Always useful to know"},
+            ]).map((p,i)=>(
+              <div key={i} style={{display:"flex",gap:16,padding:"13px 0",borderBottom:"1px solid var(--border)"}}>
+                <div style={{minWidth:140}}>
+                  <div style={{fontSize:16,fontWeight:800,color:"var(--ink)",fontFamily:"'Fraunces',serif"}}>{p.phrase}</div>
+                  <div style={{fontSize:13,color:"var(--gold)",fontWeight:700}}>{p.meaning}</div>
+                </div>
+                <div style={{fontSize:13,color:"var(--muted)",fontWeight:500,lineHeight:1.5}}>{p.tip}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ── RATING ── */}
+        {section==="rating" && <>
+          <p style={{color:"var(--muted)",fontSize:14,marginBottom:20,fontWeight:500}}>After your trip, rate each activity to build your travel memory and help improve recommendations.</p>
+          <div className="grid2">
+            {trip.days?.flatMap(d=>d.activities?.map(a=>({name:a.name,day:d.title}))||[]).map((a,i)=>(
+              <div key={i} className="rating-card">
+                <div className="rating-name">{a.name}</div>
+                <div style={{fontSize:11,color:"var(--muted)",fontWeight:600,marginBottom:8}}>{a.day}</div>
+                <div className="star-row">
+                  {[1,2,3,4,5].map(s=>(
+                    <span key={s} className="star" style={{color:(ratings[a.name]||0)>=s?"#D4A017":"#E8E4DC"}} onClick={()=>setRatings(r=>({...r,[a.name]:s}))}>★</span>
+                  ))}
+                </div>
+                {ratings[a.name] && <div className="rating-note">{["","😐 Not worth it","😕 Below expectations","😊 Good","🤩 Loved it","⭐ Absolutely unmissable!"][ratings[a.name]]}</div>}
+              </div>
+            ))}
+          </div>
+          {Object.keys(ratings).length>0 && (
+            <div className="alert alert-ok" style={{marginTop:16}}>
+              ✓ Rated {Object.keys(ratings).length} activities. Average: {(Object.values(ratings).reduce((a,b)=>a+b,0)/Object.values(ratings).length).toFixed(1)}/5 ⭐
+            </div>
+          )}
+        </>}
+
+        {/* ── CARBON ── */}
+        {section==="carbon" && <>
+          <div className="card" style={{marginBottom:16}}>
+            <div className="card-title">🌱 Carbon Footprint Estimate</div>
+            {trip.carbonEstimate && <>
+              <div className="co2-grid">
+                {[
+                  {l:"✈️ Flights",v:trip.carbonEstimate.flights,u:"kg CO₂"},
+                  {l:"🚗 Local Transport",v:trip.carbonEstimate.local,u:"kg CO₂"},
+                  {l:"🌍 Total",v:trip.carbonEstimate.total,u:"kg CO₂"},
+                ].map(c=>(
+                  <div key={c.l} className="co2-card">
+                    <div className="co2-lbl">{c.l}</div>
+                    <div className="co2-val">{c.v}</div>
+                    <div className="co2-unit">{c.u}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="co2-bar"><div className="co2-fill" style={{width:`${Math.min(100,(trip.carbonEstimate.total/2000)*100)}%`}}/></div>
+              <div style={{fontSize:12,color:"var(--muted)",fontWeight:500}}>vs. average trip: 2,000 kg CO₂</div>
+              <div className="alert alert-ok" style={{marginTop:14}}>🌱 To offset: plant approximately <strong>{trip.carbonEstimate.offset}</strong></div>
+            </>}
+          </div>
+          <div className="card">
+            <div className="card-title">♻️ Eco Travel Tips</div>
+            {[
+              {i:"🚇",t:"Take the Dubai Metro — saves ~65% emissions vs. taxi per trip."},
+              {i:"💧",t:"Carry a reusable water bottle — Dubai tap water is safe and hotel rooms offer free refills."},
+              {i:"🌿",t:"Choose local restaurants — lower food miles and far more authentic experience."},
+              {i:"♨️",t:"Opt into hotel towel/linen reuse programs — most Dubai hotels support this."},
+              {i:"🛍️",t:"Bring a reusable bag for souk shopping — reduces single-use plastic."},
+            ].map((t,i)=>(
+              <div key={i} className="tip-row"><div className="tip-icon">{t.i}</div><div className="tip-text" style={{fontWeight:500}}>{t.t}</div></div>
+            ))}
+          </div>
+        </>}
+
+        {/* ── CHAT ── */}
+        {section==="chat" && (
+          <div className="chat-wrap">
+            <div className="chat-head">
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <div className="chat-online"/>
+                <div>
+                  <div style={{fontSize:14,fontWeight:700,color:"var(--ink)"}}>AI Trip Assistant</div>
+                  <div style={{fontSize:11,color:"var(--muted)",fontWeight:600}}>Ask me to modify, swap, add or explain anything</div>
+                </div>
+              </div>
+            </div>
+            <div className="qp-bar">
+              {QUICK_PROMPTS.map(q=><button key={q} className="qp" onClick={()=>sendChat(q)}>{q}</button>)}
+            </div>
+            <div className="chat-msgs">
+              {chat.map((m,i)=>(
+                <div key={i} className={`cmsg ${m.role} ${m.loading?"loading":""}`}>
+                  {m.loading ? <div className="typing-wrap"><div className="tdot"/><div className="tdot"/><div className="tdot"/></div> : m.text}
+                </div>
+              ))}
+              <div ref={chatEnd}/>
+            </div>
+            <div className="chat-input-row">
+              <input className="chat-in" placeholder="Ask anything about your trip..." value={chatIn} onChange={e=>setChatIn(e.target.value)} onKeyDown={e=>e.key==="Enter"&&sendChat(chatIn)}/>
+              <button className="btn-p" disabled={chatBusy||!chatIn.trim()} onClick={()=>sendChat(chatIn)} style={{padding:"10px 22px",fontSize:13}}>Send</button>
+            </div>
+          </div>
+        )}
+
+        {/* ── EXPORT ── */}
+        {section==="export" && <>
+          <p style={{color:"var(--muted)",fontSize:14,marginBottom:20,fontWeight:500}}>Share your trip with travel companions or save for offline access.</p>
+          <div className="exp-grid">
+            {[
+              {i:"📄",l:"PDF Export",a:()=>toast("PDF export coming in v2! 📄")},
+              {i:"🔗",l:"Copy Link",a:()=>{navigator.clipboard?.writeText(window.location.href);toast("Link copied! 🔗")}},
+              {i:"📸",l:"Story Card",a:()=>toast("Instagram story card coming in v2! 📸")},
+              {i:"📧",l:"Email Trip",a:()=>toast("Email feature coming in v2! 📧")},
+              {i:"🔖",l:"Save Trip",a:saveTrip},
+              {i:"📋",l:"Copy JSON",a:()=>{navigator.clipboard?.writeText(JSON.stringify(trip,null,2));toast("Trip data copied!")}},
+              {i:"🖨️",l:"Print Plan",a:()=>window.print()},
+              {i:"💬",l:"WhatsApp",a:()=>toast("WhatsApp share coming in v2! 💬")},
+            ].map(b=>(
+              <button key={b.l} className="exp-btn" onClick={b.a}>
+                <span className="exp-icon">{b.i}</span>
+                <span>{b.l}</span>
+              </button>
+            ))}
+          </div>
+          <div className="card" style={{marginTop:0}}>
+            <div className="card-title">📋 Trip Summary</div>
+            <div style={{fontSize:14,color:"var(--muted)",lineHeight:1.8,fontWeight:500}}>
+              <strong style={{color:"var(--ink)"}}>{form.days} Days in {form.destination}</strong> · {form.travelers} · {form.budget} {form.currency}<br/>
+              Style: <em>{trip.tripStyle}</em> · Score: <strong style={{color:"var(--gold)"}}>{trip.efficiencyScore}/100</strong><br/>
+              {trip.summary}
+            </div>
+          </div>
+        </>}
+
+      </div>
+    </div>
+  );
+
+  return null;
+}
